@@ -1,41 +1,54 @@
-import Link from '@/components/Link'
-import Tag from '@/components/Tag'
-import { slug } from 'github-slugger'
-import tagData from 'app/tag-data.json'
-import { genPageMetadata } from 'app/seo'
+import Link from 'next/link'
+import { Paper, Text, Title } from '@mantine/core'
+import { Icon } from '@/components/ui/icon'
+import { PageIntro } from '@/components/ui/page-intro'
+import { pageMetadata } from '@/lib/site/metadata'
+import { tagHref } from '@/lib/blog/post-format'
+import { getTagGroups } from '@/lib/blog/posts'
 
-export const metadata = genPageMetadata({ title: 'Tags', description: 'Things I blog about' })
+export const metadata = pageMetadata('标签', '按主题发现博客文章。', '/tags/')
 
-export default async function Page() {
-  const tagCounts = tagData as Record<string, number>
-  const tagKeys = Object.keys(tagCounts)
-  const sortedTags = tagKeys.sort((a, b) => tagCounts[b] - tagCounts[a])
+export default function TagsPage() {
+  const tags = getTagGroups()
   return (
-    <>
-      <div className="flex flex-col items-start justify-start divide-y divide-gray-200 md:mt-24 md:flex-row md:items-center md:justify-center md:space-x-6 md:divide-y-0 dark:divide-gray-700">
-        <div className="space-x-2 pt-6 pb-8 md:space-y-5">
-          <h1 className="text-3xl leading-9 font-extrabold tracking-tight text-gray-900 sm:text-4xl sm:leading-10 md:border-r-2 md:px-6 md:text-6xl md:leading-14 dark:text-gray-100">
-            Tags
-          </h1>
-        </div>
-        <div className="flex max-w-lg flex-wrap">
-          {tagKeys.length === 0 && 'No tags found.'}
-          {sortedTags.map((t) => {
-            return (
-              <div key={t} className="mt-2 mr-5 mb-2">
-                <Tag text={t} />
-                <Link
-                  href={`/tags/${slug(t)}`}
-                  className="-ml-2 text-sm font-semibold text-gray-600 uppercase dark:text-gray-300"
-                  aria-label={`View posts tagged ${t}`}
-                >
-                  {` (${tagCounts[t]})`}
-                </Link>
-              </div>
-            )
-          })}
-        </div>
-      </div>
-    </>
+    <div className="index-page">
+      <PageIntro
+        label="TOPICS"
+        icon="hash"
+        title="文章标签"
+        description={`沿着一个主题，找到相关的文章。共 ${tags.length} 个标签。`}
+      />
+      {tags.length ? (
+        <ul className="tag-index stagger">
+          {tags.map(({ label, slug, posts }) => (
+            <li key={slug} className="enter">
+              <Paper
+                component={Link}
+                href={tagHref(slug)}
+                withBorder
+                className="surface motion-lift tag-tile"
+              >
+                <span className="tile-icon">
+                  <Icon name="hash" size={23} />
+                </span>
+                <div className="tile-copy">
+                  <Title className="tag-tile-title" order={2}>
+                    {label}
+                  </Title>
+                  <Text component="p" className="tag-tile-count">
+                    {posts.length} 篇文章
+                  </Text>
+                </div>
+                <Icon name="arrow-up-right" size={18} className="tile-arrow" />
+              </Paper>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <Paper withBorder className="surface empty-state enter">
+          还没有标签。
+        </Paper>
+      )}
+    </div>
   )
 }

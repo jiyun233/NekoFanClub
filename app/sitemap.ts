@@ -1,23 +1,24 @@
-import { MetadataRoute } from 'next'
-import { allBlogs } from 'contentlayer/generated'
-import siteMetadata from '@/data/siteMetadata'
+import type { MetadataRoute } from 'next'
+import { absoluteUrl, getSiteNavigation } from '@/config/site'
+import { postHref, tagHref } from '@/lib/blog/post-format'
+import { getPosts, getTagGroups } from '@/lib/blog/posts'
 
 export const dynamic = 'force-static'
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const siteUrl = siteMetadata.siteUrl
+  const posts = getPosts()
+  const tags = getTagGroups()
+  const navigation = getSiteNavigation({ posts: posts.length > 0, tags: tags.length > 0 })
 
-  const blogRoutes = allBlogs
-    .filter((post) => !post.draft)
-    .map((post) => ({
-      url: `${siteUrl}/${post.path}`,
-      lastModified: post.lastmod || post.date,
-    }))
-
-  const routes = ['', 'blog', 'projects', 'tags'].map((route) => ({
-    url: `${siteUrl}/${route}`,
-    lastModified: new Date().toISOString().split('T')[0],
-  }))
-
-  return [...routes, ...blogRoutes]
+  return [
+    ...navigation.map(({ href }) => ({ url: absoluteUrl(href) })),
+    ...posts.map((post) => ({
+      url: absoluteUrl(postHref(post.slug)),
+      lastModified: post.date,
+    })),
+    ...tags.map((tag) => ({
+      url: absoluteUrl(tagHref(tag.slug)),
+      lastModified: tag.posts[0].date,
+    })),
+  ]
 }

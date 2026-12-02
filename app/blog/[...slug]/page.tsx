@@ -1,120 +1,85 @@
-import 'css/prism.css'
-import 'katex/dist/katex.css'
-
-import PageTitle from '@/components/PageTitle'
-import { components } from '@/components/MDXComponents'
-import { MDXLayoutRenderer } from 'pliny/mdx-components'
-import { sortPosts, coreContent, allCoreContent } from 'pliny/utils/contentlayer'
-import { allBlogs, allAuthors } from 'contentlayer/generated'
-import type { Authors, Blog } from 'contentlayer/generated'
-import PostSimple from '@/layouts/PostSimple'
-import PostLayout from '@/layouts/PostLayout'
-import PostBanner from '@/layouts/PostBanner'
-import { Metadata } from 'next'
-import siteMetadata from '@/data/siteMetadata'
+import type { Metadata } from 'next'
+import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { Anchor, Group, Paper, Text, Title } from '@mantine/core'
+import { ArticleNav, ArticleToc } from '@/components/blog/article-nav'
+import { PostMeta } from '@/components/blog/post-meta'
+import { TagChip } from '@/components/blog/tag-chip'
+import { Icon } from '@/components/ui/icon'
+import { absoluteUrl, site } from '@/config/site'
+import { renderPost } from '@/lib/blog/mdx'
+import { canonicalAlternates } from '@/lib/site/metadata'
+import { postHref } from '@/lib/blog/post-format'
+import { getPostContext, getPosts } from '@/lib/blog/posts'
+import { emptyRouteSegment } from '@/lib/blog/static-routes.mjs'
 
-const defaultLayout = 'PostLayout'
-const layouts = {
-  PostSimple,
-  PostLayout,
-  PostBanner,
+type Props = { params: Promise<{ slug: string[] }> }
+
+export const dynamicParams = false
+
+export function generateStaticParams() {
+  const params = getPosts().map(({ slug }) => ({ slug: slug.split('/') }))
+  return params.length ? params : [{ slug: [emptyRouteSegment] }]
 }
 
-export async function generateMetadata(props: {
-  params: Promise<{ slug: string[] }>
-}): Promise<Metadata | undefined> {
-  const params = await props.params
-  const slug = decodeURI(params.slug.join('/'))
-  const post = allBlogs.find((p) => p.slug === slug)
-  const authorList = post?.authors || ['default']
-  const authorDetails = authorList.map((author) => {
-    const authorResults = allAuthors.find((p) => p.slug === author)
-    return coreContent(authorResults as Authors)
-  })
-  if (!post) {
-    return
-  }
-
-  const publishedAt = new Date(post.date).toISOString()
-  const modifiedAt = new Date(post.lastmod || post.date).toISOString()
-  const authors = authorDetails.map((author) => author.name)
-  let imageList = [siteMetadata.socialBanner]
-  if (post.images) {
-    imageList = typeof post.images === 'string' ? [post.images] : post.images
-  }
-  const ogImages = imageList.map((img) => {
-    return {
-      url: img && img.includes('http') ? img : siteMetadata.siteUrl + img,
-    }
-  })
-
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const context = getPostContext((await params).slug.join('/'))
+  if (!context) notFound()
+  const { post } = context
+  const url = absoluteUrl(postHref(post.slug))
   return {
     title: post.title,
     description: post.summary,
+    alternates: canonicalAlternates(postHref(post.slug)),
     openGraph: {
-      title: post.title,
-      description: post.summary,
-      siteName: siteMetadata.title,
-      locale: 'en_US',
       type: 'article',
-      publishedTime: publishedAt,
-      modifiedTime: modifiedAt,
-      url: './',
-      images: ogImages,
-      authors: authors.length > 0 ? authors : [siteMetadata.author],
-    },
-    twitter: {
-      card: 'summary_large_image',
       title: post.title,
       description: post.summary,
-      images: imageList,
+      publishedTime: post.date,
+      authors: [site.author],
+      tags: post.tags.map((tag) => tag.label),
+      siteName: site.name,
+      locale: 'zh_CN',
+      url,
     },
   }
 }
 
-export const generateStaticParams = async () => {
-  return allBlogs.map((p) => ({ slug: p.slug.split('/').map((name) => decodeURI(name)) }))
-}
-
-export default async function Page(props: { params: Promise<{ slug: string[] }> }) {
-  const params = await props.params
-  const slug = decodeURI(params.slug.join('/'))
-  // Filter out drafts in production
-  const sortedCoreContents = allCoreContent(sortPosts(allBlogs))
-  const postIndex = sortedCoreContents.findIndex((p) => p.slug === slug)
-  if (postIndex === -1) {
-    return notFound()
-  }
-
-  const prev = sortedCoreContents[postIndex + 1]
-  const next = sortedCoreContents[postIndex - 1]
-  const post = allBlogs.find((p) => p.slug === slug) as Blog
-  const authorList = post?.authors || ['default']
-  const authorDetails = authorList.map((author) => {
-    const authorResults = allAuthors.find((p) => p.slug === author)
-    return coreContent(authorResults as Authors)
-  })
-  const mainContent = coreContent(post)
-  const jsonLd = post.structuredData
-  jsonLd['author'] = authorDetails.map((author) => {
-    return {
-      '@type': 'Person',
-      name: author.name,
-    }
-  })
-
-  const Layout = layouts[post.layout || defaultLayout]
+export default async function PostPage({ params }: Props) {
+  const context = getPostContext((await params).slug.join('/'))
+  if (!context) notFound()
+  const { post, older, newer } = context
+  const { content, headings } = await renderPost(post.body)
 
   return (
-    <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-      <Layout content={mainContent} authorDetails={authorDetails} next={next} prev={prev}>
-        <MDXLayoutRenderer code={post.body.code} components={components} toc={post.toc} />
-      </Layout>
-    </>
+    <div className="article-page">
+      <nav aria-label="返回归档" className="back-row enter">
+        <Anchor component={Link} href="/blog/" underline="never" className="back-link">
+          <Icon name="arrow-left" size={17} /> 文章归档
+        </Anchor>
+      </nav>
+      <div className={`article-grid${headings.length ? ' with-toc' : ''}`}>
+        <div className="article-column">
+          <Paper component="article" withBorder className="surface article-paper enter">
+            <header className="article-header">
+              <PostMeta date={post.date} readingMinutes={post.readingMinutes} />
+              <Title order={1}>{post.title}</Title>
+              <Text component="p" className="article-summary">
+                {post.summary}
+              </Text>
+              <Group gap={8}>
+                {post.tags.map((tag) => (
+                  <TagChip key={tag.slug} tag={tag} />
+                ))}
+              </Group>
+            </header>
+            {headings.length > 0 && <ArticleToc headings={headings} inline />}
+            <div className="article-body">{content}</div>
+          </Paper>
+          <ArticleNav older={older} newer={newer} />
+        </div>
+        {headings.length > 0 && <ArticleToc headings={headings} />}
+      </div>
+    </div>
   )
 }

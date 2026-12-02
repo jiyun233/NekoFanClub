@@ -1,0 +1,142 @@
+:root {
+  --font-site:
+    'Katagami Mono', 'Katagami CJK', 'Microsoft YaHei', 'PingFang SC', ui-monospace, monospace;
+  --weight-light: 320;
+  --weight-text: 375;
+  --weight-ui: 450;
+  --weight-heading: 480;
+  --weight-emphasis: 540;
+  --page: #f8f9fb;
+  --panel: #fdfdfe;
+  --panel-raised: #f5f6f8;
+  --panel-soft: #edf0f3;
+  --ink: #191c22;
+  --body-ink: #3d444e;
+  --muted: #58616c;
+  --muted-strong: #475360;
+  --line: #e0e4e8;
+  --line-accent: #adbcc4;
+  --accent: #386575;
+  --accent-strong: #295462;
+  --accent-wash: #e8eff2;
+  --on-accent: #fff;
+  --progress-track: #e3e9ee;
+  --progress-fill: #557c89;
+  --shadow: 0 1px 2px #17212604;
+  --shadow-lift: 0 8px 20px #131d2810;
+  --island-shadow: 0 3px 12px #131d280c;
+  --island-radius: 999px;
+  --radius: 13px;
+  --control-radius: 8px;
+  --card-gap: clamp(12px, 1.8vw, 18px);
+  scroll-padding-top: 1.25rem;
+  color-scheme: light;
+}
+
+:root[data-mantine-color-scheme='dark'] {
+  --page: #111217;
+  --panel: #181a20;
+  --panel-raised: #1e2128;
+  --panel-soft: #252a32;
+  --ink: #f0f2f5;
+  --body-ink: #c6cdd5;
+  --muted: #a9b3bd;
+  --muted-strong: #c0cad4;
+  --line: #30353e;
+  --line-accent: #485761;
+  --accent: #add0db;
+  --accent-strong: #c1dce6;
+  --accent-wash: #28373f;
+  --on-accent: #18272e;
+  --progress-track: #29353d;
+  --progress-fill: #83aebd;
+  --shadow: 0 1px 2px #08090e3d;
+  --shadow-lift: 0 8px 20px #08090e55;
+  --island-shadow: 0 4px 16px #08090e57;
+  color-scheme: dark;
+}
+
+body {
+  min-width: 240px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--page);
+  color: var(--ink);
+  font-family: var(--font-site);
+  font-weight: var(--weight-text);
+  font-variant-ligatures: none;
+  line-height: 1.7;
+  transition:
+    background-color var(--theme-time) var(--ease-out),
+    color var(--theme-time) var(--ease-out);
+}
+
+button,
+input,
+kbd,
+code,
+pre {
+  font-family: inherit;
+}
+
+:where(.mantine-Text-root) {
+  font-weight: inherit;
+}
+
+:where(b, strong) {
+  font-weight: var(--weight-emphasis);
+}
+
+.mantine-Button-root {
+  font-weight: var(--weight-ui);
+}
+
+:where(a, button, input):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+::selection {
+  color: var(--ink);
+  background-color: var(--accent-wash);
+}
+
+.ph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  line-height: 1;
+}
+
+.surface {
+  min-width: 0;
+  border-color: var(--line);
+  border-radius: var(--radius);
+  background-color: var(--panel);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  transition:
+    color var(--theme-time) var(--ease-out),
+    background-color var(--theme-time) var(--ease-out),
+    border-color var(--motion-base) var(--ease-out),
+    box-shadow var(--motion-base) var(--ease-out),
+    translate var(--motion-base) var(--ease-spring);
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 0.73rem;
+  font-weight: var(--weight-ui);
+  letter-spacing: 0.085em;
+  line-height: 1.28;
+}
+
+.eyebrow .ph {
+  color: var(--accent);
+}

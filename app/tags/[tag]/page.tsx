@@ -1,59 +1,52 @@
-import { slug } from 'github-slugger'
-import { allCoreContent, sortPosts } from 'pliny/utils/contentlayer'
-import siteMetadata from '@/data/siteMetadata'
-import ListLayout from '@/layouts/ListLayoutWithTags'
-import { allBlogs } from 'contentlayer/generated'
-import tagData from 'app/tag-data.json'
-import { genPageMetadata } from 'app/seo'
-import { Metadata } from 'next'
+import type { Metadata } from 'next'
+import Link from 'next/link'
+import { notFound } from 'next/navigation'
+import { Anchor } from '@mantine/core'
+import { PostList } from '@/components/blog/post-list'
+import { Icon } from '@/components/ui/icon'
+import { PageIntro } from '@/components/ui/page-intro'
+import { pageMetadata } from '@/lib/site/metadata'
+import { tagHref } from '@/lib/blog/post-format'
+import { getTagGroups } from '@/lib/blog/posts'
+import { emptyRouteSegment } from '@/lib/blog/static-routes.mjs'
 
-const POSTS_PER_PAGE = 5
+type Props = { params: Promise<{ tag: string }> }
 
-export async function generateMetadata(props: {
-  params: Promise<{ tag: string }>
-}): Promise<Metadata> {
-  const params = await props.params
-  const tag = decodeURI(params.tag)
-  return genPageMetadata({
-    title: tag,
-    description: `${siteMetadata.title} ${tag} tagged content`,
-    alternates: {
-      canonical: './',
-      types: {
-        'application/rss+xml': `${siteMetadata.siteUrl}/tags/${tag}/feed.xml`,
-      },
-    },
-  })
+export const dynamicParams = false
+
+export function generateStaticParams() {
+  const params = getTagGroups().map(({ slug }) => ({ tag: slug }))
+  return params.length ? params : [{ tag: emptyRouteSegment }]
 }
 
-export const generateStaticParams = async () => {
-  const tagCounts = tagData as Record<string, number>
-  const tagKeys = Object.keys(tagCounts)
-  return tagKeys.map((tag) => ({
-    tag: encodeURI(tag),
-  }))
+async function requireTag(params: Props['params']) {
+  const { tag } = await params
+  const group = getTagGroups().find(({ slug }) => slug === tag)
+  if (!group) notFound()
+  return group
 }
 
-export default async function TagPage(props: { params: Promise<{ tag: string }> }) {
-  const params = await props.params
-  const tag = decodeURI(params.tag)
-  const title = tag[0].toUpperCase() + tag.split(' ').join('-').slice(1)
-  const filteredPosts = allCoreContent(
-    sortPosts(allBlogs.filter((post) => post.tags && post.tags.map((t) => slug(t)).includes(tag)))
-  )
-  const totalPages = Math.ceil(filteredPosts.length / POSTS_PER_PAGE)
-  const initialDisplayPosts = filteredPosts.slice(0, POSTS_PER_PAGE)
-  const pagination = {
-    currentPage: 1,
-    totalPages: totalPages,
-  }
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { label, slug } = await requireTag(params)
+  return pageMetadata(label, `带有「${label}」标签的博客文章。`, tagHref(slug))
+}
 
+export default async function TaggedPosts({ params }: Props) {
+  const { label, posts } = await requireTag(params)
   return (
-    <ListLayout
-      posts={filteredPosts}
-      initialDisplayPosts={initialDisplayPosts}
-      pagination={pagination}
-      title={title}
-    />
+    <div className="index-page narrow-index">
+      <nav aria-label="返回标签" className="back-row enter">
+        <Anchor component={Link} href="/tags/" underline="never" className="back-link">
+          <Icon name="arrow-left" size={17} /> 全部标签
+        </Anchor>
+      </nav>
+      <PageIntro
+        label="TOPIC"
+        icon="hash"
+        title={label}
+        description={`${posts.length} 篇文章使用了这个标签。`}
+      />
+      <PostList posts={posts} headingLevel={2} />
+    </div>
   )
 }

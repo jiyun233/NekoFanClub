@@ -1,47 +1,24 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
-# dependencies
-/node_modules
-/.pnp
-.pnp.js
+/node_modules/
+/.pnp.*
 /.yarn/*
-!/.yarn/releases
-!/.yarn/plugins
-!/.yarn/sdks
+!/.yarn/releases/
+!/.yarn/plugins/
+!/.yarn/patches/
 
-# testing
-/coverage
-
-# next.js
 /.next/
 /out/
-public/sitemap.xml
-.vercel
+/.vercel/
+/.contentlayer/
+/coverage/
+/next-env.d.ts
+*.tsbuildinfo
 
-# production
-/build
-*.xml
+/.env*
+!/.env.example
+/data/coding.local.json
 
-# rss feed
-/public/feed.xml
-
-# search
-/public/search.json
-
-# misc
+/.idea/
+/.vscode/
 .DS_Store
-
-# debug
+Thumbs.db
 *.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-
-# local env files
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
-
-# Contentlayer
-.contentlayer

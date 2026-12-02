@@ -1,0 +1,94 @@
+:root {
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.45, 0, 0.22, 1);
+  --ease-spring: cubic-bezier(0.2, 1.27, 0.42, 1);
+  --motion-fast: 180ms;
+  --motion-base: 300ms;
+  --motion-slow: 520ms;
+  --theme-time: 320ms;
+}
+
+.stagger > * {
+  --enter-delay: calc(var(--stagger-start, 0ms) + var(--stagger-index, 5) * 46ms);
+}
+
+.stagger > :nth-child(1) {
+  --stagger-index: 0;
+}
+
+.stagger > :nth-child(2) {
+  --stagger-index: 1;
+}
+
+.stagger > :nth-child(3) {
+  --stagger-index: 2;
+}
+
+.stagger > :nth-child(4) {
+  --stagger-index: 3;
+}
+
+.stagger > :nth-child(5) {
+  --stagger-index: 4;
+}
+
+.motion-lift:focus-within {
+  border-color: var(--line-accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .motion-lift:hover {
+    border-color: var(--line-accent);
+    box-shadow: var(--shadow-lift);
+  }
+}
+
+.motion-tap:active:not(:disabled) {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .enter {
+    animation: enter var(--motion-slow) var(--ease-out) var(--enter-delay, 0ms) backwards;
+  }
+
+  .motion-tap:active:not(:disabled) {
+    scale: var(--press-scale, 0.965);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .motion-lift:hover {
+      translate: 0 -3px;
+    }
+  }
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(var(--enter-distance, 10px)) scale(var(--enter-scale, 1));
+  }
+}
+
+@keyframes settle-content {
+  from {
+    opacity: var(--settle-opacity, 0.55);
+    transform: translateY(var(--settle-distance, 5px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mantine-active:active {
+    transform: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

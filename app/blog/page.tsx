@@ -1,28 +1,37 @@
-import { allCoreContent, sortPosts } from 'pliny/utils/contentlayer'
-import { allBlogs } from 'contentlayer/generated'
-import { genPageMetadata } from 'app/seo'
-import ListLayout from '@/layouts/ListLayoutWithTags'
+import { Title } from '@mantine/core'
+import { PageIntro } from '@/components/ui/page-intro'
+import { PostList } from '@/components/blog/post-list'
+import { pageMetadata } from '@/lib/site/metadata'
+import { formatDate, type PostSummary } from '@/lib/blog/post-format'
+import { getPosts } from '@/lib/blog/posts'
 
-const POSTS_PER_PAGE = 5
+export const metadata = pageMetadata('文章', '按时间浏览 NekoFanClub 的文章。', '/blog/')
 
-export const metadata = genPageMetadata({ title: 'Blog' })
-
-export default async function BlogPage(props: { searchParams: Promise<{ page: string }> }) {
-  const posts = allCoreContent(sortPosts(allBlogs))
-  const pageNumber = 1
-  const totalPages = Math.ceil(posts.length / POSTS_PER_PAGE)
-  const initialDisplayPosts = posts.slice(0, POSTS_PER_PAGE * pageNumber)
-  const pagination = {
-    currentPage: pageNumber,
-    totalPages: totalPages,
+export default function Blog() {
+  const posts = getPosts()
+  const years = new Map<string, PostSummary[]>()
+  for (const post of posts) {
+    const year = formatDate(post.date).slice(0, 4)
+    const group = years.get(year)
+    if (group) group.push(post)
+    else years.set(year, [post])
   }
 
   return (
-    <ListLayout
-      posts={posts}
-      initialDisplayPosts={initialDisplayPosts}
-      pagination={pagination}
-      title="All Posts"
-    />
+    <div className="index-page narrow-index">
+      <PageIntro label="JOURNAL" icon="notebook" title="文章归档" description="按发布时间排列。" />
+      {posts.length === 0 && <PostList posts={posts} />}
+      {[...years].map(([year, entries]) => (
+        <section className="archive-group" key={year} aria-labelledby={`year-${year}`}>
+          <div className="archive-year">
+            <Title order={2} id={`year-${year}`}>
+              {year}
+            </Title>
+            <span>{entries.length} 篇</span>
+          </div>
+          <PostList posts={entries} />
+        </section>
+      ))}
+    </div>
   )
 }
