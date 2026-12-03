@@ -50,9 +50,6 @@
 .ph-house::before {
   content: '\e2c2';
 }
-.ph-link-simple::before {
-  content: '\e2e6';
-}
 .ph-list::before {
   content: '\e2f0';
 }

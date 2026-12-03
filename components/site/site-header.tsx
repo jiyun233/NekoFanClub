@@ -1,13 +1,13 @@
 'use client'
 
-import type { CSSProperties } from 'react'
-import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { ActionIcon, Button, Group, Menu, Paper } from '@mantine/core'
+import { ActionIcon, Button, Group, Paper } from '@mantine/core'
 import { useDisclosure, useHotkeys } from '@mantine/hooks'
 import { Brand } from '@/components/site/brand'
-import { ThemeMenu } from '@/components/site/theme-menu'
+import { ThemeCycle } from '@/components/site/theme-cycle'
+import { AccentPicker } from '@/components/site/accent-picker'
 import { SearchDialog } from '@/components/site/search-dialog'
+import { ExpandingLink } from '@/components/ui/expanding-link'
 import { Icon } from '@/components/ui/icon'
 import { getSiteNavigation } from '@/config/site'
 import type { SearchPost } from '@/lib/blog/post-format'
@@ -59,70 +59,27 @@ export function SiteHeader({ searchPosts }: { searchPosts: SearchPost[] }) {
     posts,
     tags: searchPosts.some(({ tags }) => tags.length > 0),
   })
-  const activeIndex = navigation.findIndex(({ href }) => currentSection(pathname, href))
 
   return (
     <header className="site-frame site-header">
       <Paper withBorder className="surface site-island header-inner enter">
         <Brand />
-        <nav
-          aria-label="主导航"
-          className="desktop-nav"
-          data-active={activeIndex >= 0 ? '' : undefined}
-          style={{ '--nav-index': Math.max(0, activeIndex) } as CSSProperties}
-        >
-          {navigation.map(({ href, label }) => (
-            <Button
-              component={Link}
+        <nav aria-label="主导航" className="island-nav">
+          {navigation.map(({ href, label, icon }) => (
+            <ExpandingLink
               key={href}
               href={href}
-              variant="subtle"
-              className="nav-link motion-tap"
-              aria-current={currentSection(pathname, href)}
-            >
-              {label}
-            </Button>
+              icon={icon}
+              label={label}
+              className="nav-link"
+              current={currentSection(pathname, href)}
+            />
           ))}
         </nav>
-        <Group className="header-actions" gap={8} wrap="nowrap">
+        <Group className="header-actions" gap={6} wrap="nowrap">
           {posts && <HeaderSearch posts={searchPosts} />}
-          <ThemeMenu />
-          <div className="mobile-nav">
-            <Menu
-              position="bottom-end"
-              offset={8}
-              width={158}
-              transitionProps={{
-                transition: 'pop-top-right',
-                duration: 240,
-                timingFunction: 'var(--ease-spring)',
-              }}
-            >
-              <Menu.Target>
-                <ActionIcon
-                  variant="default"
-                  size={38}
-                  className="control-button motion-tap"
-                  aria-label="打开导航"
-                >
-                  <Icon name="list" size={20} />
-                </ActionIcon>
-              </Menu.Target>
-              <Menu.Dropdown className="site-menu">
-                {navigation.map(({ href, label, icon }) => (
-                  <Menu.Item
-                    component={Link}
-                    href={href}
-                    key={href}
-                    leftSection={<Icon name={icon} size={18} />}
-                    aria-current={currentSection(pathname, href)}
-                  >
-                    {label}
-                  </Menu.Item>
-                ))}
-              </Menu.Dropdown>
-            </Menu>
-          </div>
+          <ThemeCycle />
+          <AccentPicker />
         </Group>
       </Paper>
     </header>

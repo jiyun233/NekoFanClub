@@ -1,0 +1,20 @@
+About page icon credits
+
+The brand glyphs in tech-stack.ts come from Simple Icons 15.0.0:
+https://github.com/simple-icons/simple-icons/tree/15.0.0/icons
+Simple Icons' CC0 dedication does not supersede individual artwork licenses
+or trademark policies. SVG shapes are embedded as paths; colors may be
+adjusted for light and dark themes.
+
+Vue.js logo — designed by Evan You
+Source: https://github.com/vuejs/art
+CC BY-NC-SA 4.0: https://creativecommons.org/licenses/by-nc-sa/4.0/
+See the source's additional logo usage terms, including personal websites.
+
+Debian Open Use Logo — Copyright (c) 1999 Software in the Public Interest, Inc.
+Source: https://www.debian.org/logos/
+CC BY-SA 3.0: https://creativecommons.org/licenses/by-sa/3.0/
+
+Git logomark — by Jason Long
+Source: https://git-scm.com/community/logos
+CC BY 3.0: https://creativecommons.org/licenses/by/3.0/

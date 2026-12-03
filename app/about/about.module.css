@@ -1,0 +1,241 @@
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: clamp(23px, 5vw, 60px);
+  padding-block: clamp(5px, 3.5vw, 42px) clamp(30px, 5.5vw, 62px);
+}
+
+.hero h1 {
+  margin: 0.17em 0 0.23em;
+  color: var(--ink);
+  font-size: clamp(2.9rem, 8vw, 5.25rem);
+  font-weight: var(--weight-heading);
+  letter-spacing: -0.075em;
+  line-height: 0.99;
+  overflow-wrap: anywhere;
+}
+
+.quote {
+  margin: 0;
+  color: var(--body-ink);
+  font-size: clamp(1rem, 2.4vw, 1.22rem);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.name {
+  margin: 0 0 6px;
+  color: var(--ink);
+  font-size: clamp(1rem, 2vw, 1.23rem);
+  font-weight: var(--weight-emphasis);
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.status {
+  margin: 0;
+}
+
+.status::before {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  content: '';
+}
+
+.section {
+  display: grid;
+  grid-template-columns: minmax(6.5rem, 0.22fr) minmax(0, 1fr);
+  gap: clamp(14px, 3vw, 38px);
+  padding-block: clamp(23px, 3.8vw, 42px);
+  border-block-start: 1px solid var(--line);
+}
+
+.section > .sectionLabel {
+  align-self: start;
+  margin: 0;
+  padding-block-start: 0.55rem;
+  color: var(--accent);
+}
+
+.sectionContent {
+  min-width: 0;
+}
+
+.sectionContent h2 {
+  margin: 0 0 12px;
+  color: var(--ink);
+  font-size: clamp(1.32rem, 3.4vw, 1.8rem);
+  font-weight: var(--weight-heading);
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.intro {
+  margin: 0;
+  color: var(--body-ink);
+  line-height: 1.7;
+  text-wrap: pretty;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px 22px;
+  margin: 22px 0 0;
+}
+
+.facts dd {
+  margin: 5px 0 0;
+  color: var(--body-ink);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.stack {
+  margin: 0;
+}
+
+.stackGroup {
+  display: grid;
+  grid-template-columns: 6.25rem minmax(0, 1fr);
+  align-items: start;
+  gap: 6px 12px;
+  padding-block: 11px;
+}
+
+.stackGroup + .stackGroup {
+  border-block-start: 1px solid var(--line);
+}
+
+.stackGroup:last-child {
+  padding-block-end: 0;
+}
+
+.stackGroup dt {
+  min-height: 1.55rem;
+}
+
+.stackGroup dd {
+  margin: 0;
+}
+
+.stackList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px clamp(13px, 2.2vw, 23px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tech {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--body-ink);
+  font-size: 0.89rem;
+  line-height: 1.55rem;
+}
+
+.tech svg {
+  flex: none;
+  width: 1.16rem;
+  height: 1.16rem;
+  color: var(--tech-brand);
+  color: light-dark(
+    color-mix(in srgb, var(--tech-brand) 82%, black),
+    color-mix(in srgb, var(--tech-brand) 78%, white)
+  );
+}
+
+.links {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: clamp(14px, 3vw, 34px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.links a {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  border-block-end: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 0.93rem;
+  font-weight: var(--weight-ui);
+  text-decoration: none;
+  transition:
+    color var(--motion-fast) var(--ease-out),
+    border-color var(--motion-fast) var(--ease-out);
+}
+
+.links a :global(.ph) {
+  color: var(--accent);
+}
+
+.links a:is(:hover, :focus-visible) {
+  border-color: var(--line-accent);
+  color: var(--accent-strong);
+  text-decoration: underline;
+  text-underline-offset: 0.24em;
+}
+
+@media (max-width: 650px) {
+  .hero,
+  .section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .section {
+    gap: 8px;
+  }
+
+  .section > .sectionLabel {
+    padding-block-start: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .facts > div {
+    display: grid;
+    grid-template-columns: 3.4rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  .facts dd {
+    margin: 0;
+  }
+
+  .stackGroup {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stackGroup dt {
+    min-height: 0;
+  }
+
+  .links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -1,19 +1,6 @@
 .activity-card {
   width: min(100%, 60rem);
   padding: clamp(14px, 2.3vw, 24px);
-  --heat-empty: #ecf0f3;
-  --heat-low: #c4dbe0;
-  --heat-mid: #96bfca;
-  --heat-high: #659dac;
-  --heat-max: #3b7586;
-}
-
-:root[data-mantine-color-scheme='dark'] .activity-card {
-  --heat-empty: #252a32;
-  --heat-low: #304a56;
-  --heat-mid: #3f6575;
-  --heat-high: #558c9a;
-  --heat-max: #84b8c4;
 }
 
 .activity-calendar {

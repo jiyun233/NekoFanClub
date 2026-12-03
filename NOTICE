@@ -1,0 +1,19 @@
+NekoFanClub
+
+NekoFanClub's own source code is licensed under the Apache License,
+Version 2.0. See LICENSE. Third-party works retain their original licenses.
+
+Third-party license information is in public/licenses/ in the repository and
+licenses/ in the static export:
+
+- Tailwind Nextjs Starter Blog (https://github.com/timlrx/tailwind-nextjs-starter-blog)
+  Copyright (c) 2021-2025 Timothy Lin. MIT; see tailwind-nextjs-starter-blog-MIT.txt.
+- Katagami (https://katagami.kevinliu.studio/)
+  SIL Open Font License 1.1; see katagami-OFL.txt.
+- Phosphor (https://phosphoricons.com/)
+  The icon font and README icons use Phosphor. MIT; see phosphor-MIT.txt.
+- Simple Icons 15.0.0 (https://github.com/simple-icons/simple-icons/tree/15.0.0)
+  About page brand glyphs. Project released under CC0 1.0; see simple-icons-CC0.txt.
+  See about-icons.txt for the artwork credits and individual logo licenses.
+- Fluent UI System Icons (https://github.com/microsoft/fluentui-system-icons/blob/a1a46f4ad2cb1970e1b09eefd729b21be76aa4b6/assets/Drink%20Coffee/SVG/ic_fluent_drink_coffee_20_regular.svg)
+  The About page Java coffee cup. MIT; see fluentui-system-icons-MIT.txt.

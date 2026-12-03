@@ -13,7 +13,6 @@ export type IconName =
   | 'github-logo'
   | 'hash'
   | 'house'
-  | 'link-simple'
   | 'list'
   | 'magnifying-glass'
   | 'monitor'

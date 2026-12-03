@@ -1,15 +1,3 @@
-.profile-card {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 15px;
-}
-
-.profile-compact {
-  padding: clamp(16px, 2.8vw, 26px);
-  --enter-delay: 75ms;
-}
-
 .profile-avatar {
   flex: none;
   border: 2px solid var(--panel);
@@ -20,29 +8,30 @@
   transition: transform 400ms var(--ease-spring);
 }
 
-.profile-identity,
-.profile-identity > div:last-child {
-  min-width: 0;
+.contact-links {
+  isolation: isolate;
+  min-inline-size: 0;
+  max-inline-size: 100%;
 }
 
-.profile-name {
-  color: var(--ink);
-  font-size: clamp(1.1rem, 2vw, 1.39rem);
-  line-height: 1.15;
-  letter-spacing: -0.025em;
-  overflow-wrap: anywhere;
+.contact-link {
+  --pill-color: var(--accent);
+  flex-shrink: 1;
+  min-inline-size: calc(18px + 2 * var(--pill-inset));
 }
 
-.profile-handle {
-  margin-top: 4px;
-  color: var(--muted);
-  font-size: 0.8rem;
-}
+@media (hover: hover) and (pointer: fine) {
+  .contact-link:last-child {
+    position: relative;
+  }
 
-.profile-blurb {
-  color: var(--body-ink);
-  font-size: 0.91rem;
-  line-height: 1.5;
+  .contact-link:last-child:hover::after {
+    position: absolute;
+    z-index: -1;
+    inset-block: 0;
+    inset-inline: 100% -0.55em;
+    content: '';
+  }
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {

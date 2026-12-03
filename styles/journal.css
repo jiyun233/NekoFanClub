@@ -524,55 +524,6 @@
   justify-content: flex-end;
 }
 
-.about-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
-  gap: var(--card-gap);
-  align-items: start;
-}
-.about-copy {
-  padding-block: 3px 18px;
-  padding-inline-end: clamp(0px, 4vw, 36px);
-}
-.about-copy h2 {
-  margin: 1.25em 0 0.32em;
-  color: var(--ink);
-  font-size: 1.28rem;
-  overflow-wrap: anywhere;
-}
-.about-copy h2:first-child {
-  margin-top: 0;
-}
-.about-copy p {
-  color: var(--body-ink);
-  line-height: 1.8;
-  text-wrap: pretty;
-}
-.about-copy p a {
-  color: var(--accent);
-  text-underline-offset: 0.2em;
-  text-decoration-thickness: 1px;
-}
-.section-link {
-  display: inline-flex;
-  width: fit-content;
-  align-items: center;
-  gap: 6px;
-  border-radius: 4px;
-  color: var(--accent);
-  font-size: 0.91rem;
-  font-weight: var(--weight-ui);
-  line-height: 1.5;
-}
-
-.section-link .ph {
-  transition: transform var(--motion-base) var(--ease-spring);
-}
-
-.about-copy .section-link {
-  margin-top: 17px;
-}
-
 .project-list {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--card-gap);
@@ -683,7 +634,6 @@
   }
 
   .tag-tile:is(:hover, :focus-visible) .tile-arrow,
-  .section-link:is(:hover, :focus-visible) .ph,
   .post-title-link:is(:hover, :focus-visible) .post-open {
     transform: translate(2px, -2px);
   }
@@ -743,11 +693,6 @@
 }
 
 @media (max-width: 660px) {
-  .about-copy {
-    padding-inline-end: 0;
-  }
-
-  .about-grid,
   .project-list {
     grid-template-columns: minmax(0, 1fr);
   }

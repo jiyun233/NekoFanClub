@@ -1,0 +1,239 @@
+:is(:root, .accent-option[data-swatch='mist']) {
+  --palette-light: #386575;
+  --palette-dark: #add0db;
+}
+
+:is(:root[data-accent='indigo'], .accent-option[data-swatch='indigo']) {
+  --palette-light: #415b9f;
+  --palette-dark: #aabdf3;
+}
+
+:is(:root[data-accent='violet'], .accent-option[data-swatch='violet']) {
+  --palette-light: #655199;
+  --palette-dark: #c3a9ed;
+}
+
+:is(:root[data-accent='rose'], .accent-option[data-swatch='rose']) {
+  --palette-light: #904c61;
+  --palette-dark: #e8abc0;
+}
+
+:is(:root[data-accent='clay'], .accent-option[data-swatch='clay']) {
+  --palette-light: #985331;
+  --palette-dark: #e9ae90;
+}
+
+:is(:root[data-accent='amber'], .accent-option[data-swatch='amber']) {
+  --palette-light: #7e611f;
+  --palette-dark: #e6cb83;
+}
+
+:is(:root[data-accent='moss'], .accent-option[data-swatch='moss']) {
+  --palette-light: #42694e;
+  --palette-dark: #abd0ae;
+}
+
+:is(:root[data-accent='teal'], .accent-option[data-swatch='teal']) {
+  --palette-light: #276d63;
+  --palette-dark: #8cd3c5;
+}
+
+:root {
+  --heat-empty: #ecf0f3;
+  --heat-low: #c4dbe0;
+  --heat-mid: #96bfca;
+  --heat-high: #659dac;
+  --heat-max: #3b7586;
+}
+
+:root[data-mantine-color-scheme='dark'] {
+  --heat-empty: #252a32;
+  --heat-low: #304a56;
+  --heat-mid: #3f6575;
+  --heat-high: #558c9a;
+  --heat-max: #84b8c4;
+}
+
+:root[data-accent]:not([data-accent='mist']) {
+  --accent: var(--palette-light);
+  --accent-strong: color-mix(in srgb, var(--accent) 82%, var(--ink));
+  --accent-wash: color-mix(in srgb, var(--accent) 12%, var(--panel));
+  --line-accent: color-mix(in srgb, var(--accent) 45%, var(--panel));
+  --progress-track: color-mix(in srgb, var(--accent) 16%, var(--panel));
+  --progress-fill: color-mix(in srgb, var(--accent) 80%, var(--panel));
+  --heat-low: color-mix(in srgb, var(--accent) 22%, var(--heat-empty));
+  --heat-mid: color-mix(in srgb, var(--accent) 44%, var(--heat-empty));
+  --heat-high: color-mix(in srgb, var(--accent) 68%, var(--heat-empty));
+  --heat-max: color-mix(in srgb, var(--accent) 93%, var(--heat-empty));
+}
+
+:root[data-accent]:not([data-accent='mist'])[data-mantine-color-scheme='dark'] {
+  --accent: var(--palette-dark);
+  --accent-wash: color-mix(in srgb, var(--accent) 16%, var(--panel));
+  --line-accent: color-mix(in srgb, var(--accent) 35%, var(--panel));
+}
+
+.accent-picker {
+  --orbit-radius: 40px;
+  --orbit-target: 28px;
+  --orbit-time: 360ms;
+  position: relative;
+  z-index: 2;
+  flex: none;
+}
+
+.accent-pivot {
+  position: relative;
+  display: grid;
+  transition: translate var(--motion-base) var(--ease-out);
+}
+
+.accent-picker[data-open] .accent-pivot {
+  translate: var(--orbit-shift-x, 0px) var(--orbit-shift-y, 0px);
+}
+
+.accent-toggle {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  inline-size: 36px;
+  block-size: 36px;
+  padding: 0;
+  border: 1px solid var(--line);
+}
+
+.accent-toggle[aria-expanded='true'] {
+  border-color: var(--line-accent);
+  box-shadow: 0 0 0 3px var(--accent-wash);
+}
+
+.accent-orbit {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  inline-size: calc(2 * var(--orbit-radius) + var(--orbit-target));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  translate: -50% -50%;
+  visibility: hidden;
+  pointer-events: none;
+  transition: visibility 0s var(--orbit-time);
+}
+
+.accent-picker[data-open] .accent-orbit {
+  visibility: visible;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+
+.accent-orbit::before,
+.accent-orbit::after {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  opacity: 0;
+  scale: 0.64;
+  pointer-events: none;
+  content: '';
+  transition:
+    opacity var(--motion-fast) var(--ease-out),
+    scale var(--orbit-time) var(--ease-spring);
+}
+
+.accent-orbit::before {
+  border: calc(var(--orbit-target) - 2px) solid var(--panel);
+  box-shadow:
+    0 0 0 1px var(--line),
+    var(--shadow-lift);
+}
+
+.accent-orbit::after {
+  inset: calc(var(--orbit-target) / 2);
+  border: 1px solid var(--line);
+}
+
+.accent-picker[data-open] .accent-orbit::before,
+.accent-picker[data-open] .accent-orbit::after {
+  opacity: 1;
+  scale: 1;
+}
+
+.accent-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.accent-option {
+  --swatch: var(--palette-light);
+  --swatch-angle: calc(var(--orbit-angle) - 48deg);
+  --swatch-radius: 0px;
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  inline-size: var(--orbit-target);
+  block-size: var(--orbit-target);
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: var(--panel);
+  opacity: 0;
+  transform: translate(-50%, -50%) rotate(var(--swatch-angle)) translateX(var(--swatch-radius))
+    rotate(calc(0deg - var(--swatch-angle)));
+  transition:
+    transform var(--orbit-time) var(--ease-spring),
+    opacity var(--motion-fast) var(--ease-out),
+    border-color var(--motion-fast) var(--ease-out),
+    background-color var(--theme-time) var(--ease-out);
+}
+
+.accent-picker[data-open] .accent-option {
+  --swatch-angle: var(--orbit-angle);
+  --swatch-radius: var(--orbit-radius);
+  opacity: 1;
+}
+
+[data-mantine-color-scheme='dark'] .accent-option {
+  --swatch: var(--palette-dark);
+}
+
+.accent-option[aria-checked='true'] {
+  border-color: var(--swatch);
+}
+
+.accent-option:focus-visible {
+  outline: 2px solid var(--swatch);
+  outline-offset: 0;
+}
+
+.accent-swatch {
+  inline-size: 16px;
+  block-size: 16px;
+  border-radius: 50%;
+  background: var(--swatch, var(--accent));
+  transition:
+    background-color var(--theme-time) var(--ease-out),
+    scale var(--motion-base) var(--ease-spring);
+}
+
+.accent-toggle .accent-swatch {
+  inline-size: 13px;
+  block-size: 13px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .accent-option:is(:hover, :focus-visible) .accent-swatch {
+    scale: 1.15;
+  }
+
+  .accent-option:active .accent-swatch {
+    scale: 0.9;
+  }
+}

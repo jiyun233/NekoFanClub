@@ -2,6 +2,7 @@ import '@mantine/core/styles.layer.css'
 import '@/styles/icons.css'
 import '@/styles/fonts.css'
 import '@/styles/theme.css'
+import '@/styles/palette.css'
 import '@/styles/motion.css'
 import '@/styles/site.css'
 import '@/styles/profile.css'
@@ -11,6 +12,7 @@ import '@/styles/journal.css'
 
 import type { Metadata, Viewport } from 'next'
 import { ColorSchemeScript, mantineHtmlProps } from '@mantine/core'
+import { accentInitScript } from '@/config/appearance'
 import { absoluteUrl, site } from '@/config/site'
 import { getSearchPosts } from '@/lib/blog/posts'
 import { canonicalAlternates } from '@/lib/site/metadata'
@@ -47,6 +49,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang={site.language} {...mantineHtmlProps}>
       <head>
         <ColorSchemeScript defaultColorScheme="auto" />
+        <script dangerouslySetInnerHTML={{ __html: accentInitScript }} />
       </head>
       <body>
         <Providers>
