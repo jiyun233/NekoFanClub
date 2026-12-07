@@ -1,5 +1,9 @@
+import { timeZone } from '@/config/coding.mjs'
 import { mondayIndex, shiftDay, wallDays } from '@/lib/time/civil-day.mjs'
 import type { ActivityData, DailyActivity } from './coding-data'
+
+const dayFormat = new Intl.DateTimeFormat('sv-SE', { dateStyle: 'short', timeZone })
+const today = () => dayFormat.format(new Date())
 
 function dayCount(source: DailyActivity | undefined, date: string) {
   return source && date >= source.from && date <= source.through ? (source.days[date] ?? 0) : null
@@ -10,9 +14,11 @@ function activityLevel(total: number) {
 }
 
 export function buildActivityCalendar({ github, codeforces }: ActivityData) {
-  const end = [github?.through, codeforces?.through].filter(Boolean).sort().at(-1)
-  if (!end) return null
+  const latest = [github?.through, codeforces?.through].filter(Boolean).sort().at(-1)
+  if (!latest) return null
 
+  const current = today()
+  const end = latest >= current ? latest : current
   const start = shiftDay(end, 1 - wallDays)
   const offset = mondayIndex(start)
   const columns = Math.ceil((offset + wallDays) / 7)

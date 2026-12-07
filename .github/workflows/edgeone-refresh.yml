@@ -1,0 +1,46 @@
+name: EdgeOne Pages Refresh
+
+on:
+  schedule:
+    - cron: '10 16 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: edgeone-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Refresh coding snapshot
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/coding/sync.mjs --snapshot
+      - name: Commit snapshot
+        run: |
+          if git diff --quiet -- data/coding.json; then
+            echo "快照无变化"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/coding.json
+          git commit -m "chore: refresh coding snapshot"
+          git push
+      - name: Trigger EdgeOne Pages deployment
+        env:
+          DEPLOY_HOOK: ${{ secrets.EDGEONE_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$DEPLOY_HOOK" ]; then
+            echo "未配置 EDGEONE_DEPLOY_HOOK，跳过部署触发" >&2
+            exit 0
+          fi
+          curl --fail --silent --show-error --request POST "$DEPLOY_HOOK"
